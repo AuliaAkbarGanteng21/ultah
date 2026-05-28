@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 🎀</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --cream:#f0ebe3;
+  --maroon:#6b1a1a;
+  --maroon2:#8b2020;
+  --maroon3:#4a0e0e;
+  --maroon-light:#c4736a;
+  --dark:#1a0808;
+  --text-dark:#3d1515;
+}
+body{font-family:'Courier Prime',monospace;background:var(--cream);overflow:hidden;height:100vh;width:100vw;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.5;}
+
+.page{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:1;overflow:hidden;}
+.page.active{opacity:1;pointer-events:all;}
+
+/* ── MINI PLAYER BAR ── */
+#player{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:rgba(26,8,8,.92);
+  border:1.5px solid var(--maroon);
+  border-radius:40px;
+  padding:9px 18px;
+  display:flex;align-items:center;gap:12px;
+  z-index:999;
+  backdrop-filter:blur(8px);
+  box-shadow:0 4px 20px rgba(0,0,0,.35);
+  min-width:260px;
+}
+#player-info{display:flex;flex-direction:column;flex:1;min-width:0;}
+#player-song{font-family:'Caveat',cursive;font-size:14px;font-weight:700;color:#f0ebe3;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#player-artist{font-family:'Courier Prime',monospace;font-size:10px;color:var(--maroon-light);letter-spacing:1px;text-transform:uppercase;}
+.player-state{font-size:9px;color:rgba(240,235,227,.45);margin-top:2px;font-family:'Courier Prime',monospace;}
+
+/* animated waveform bars */
+#waveform{display:flex;align-items:center;gap:2px;height:22px;flex-shrink:0;}
+.wv-bar{width:3px;border-radius:2px;background:var(--maroon-light);opacity:.4;}
+.wv-bar.pulse{opacity:1;animation:wvPulse .6s ease-in-out infinite alternate;}
+.wv-bar:nth-child(1){animation-delay:0s;   --h:6px;}
+.wv-bar:nth-child(2){animation-delay:.1s;  --h:14px;}
+.wv-bar:nth-child(3){animation-delay:.2s;  --h:9px;}
+.wv-bar:nth-child(4){animation-delay:.05s; --h:18px;}
+.wv-bar:nth-child(5){animation-delay:.15s; --h:11px;}
+@keyframes wvPulse{
+  from{height:3px;}
+  to{height:var(--h,10px);}
+}
+
+#mute-btn{background:none;border:none;cursor:pointer;font-size:16px;color:var(--maroon-light);flex-shrink:0;padding:2px;transition:opacity .15s;}
+#mute-btn:hover{opacity:.7;}
+
+/* LACE */
+.lace-top,.lace-bottom{width:100%;height:18px;position:absolute;left:0;background-repeat:repeat-x;background-size:20px 18px;}
+.lace-top{top:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='18'%3E%3Ccircle cx='10' cy='4' r='3.5' fill='none' stroke='%236b1a1a' stroke-width='1'/%3E%3Cline x1='0' y1='4' x2='20' y2='4' stroke='%236b1a1a' stroke-width='.8'/%3E%3Cpath d='M0 10 Q5 18 10 10 Q15 18 20 10' fill='none' stroke='%236b1a1a' stroke-width='1'/%3E%3C/svg%3E");}
+.lace-bottom{bottom:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='18'%3E%3Cpath d='M0 8 Q5 0 10 8 Q15 0 20 8' fill='none' stroke='%236b1a1a' stroke-width='1'/%3E%3Cline x1='0' y1='14' x2='20' y2='14' stroke='%236b1a1a' stroke-width='.8'/%3E%3Ccircle cx='10' cy='14' r='3.5' fill='none' stroke='%236b1a1a' stroke-width='1'/%3E%3C/svg%3E");}
+
+.btn{font-family:'Caveat',cursive;font-size:18px;font-weight:600;background:var(--maroon);color:#f0ebe3;border:none;border-radius:30px;padding:10px 32px;cursor:pointer;transition:all .15s;letter-spacing:.5px;}
+.btn::after{content:'→';margin-left:6px;font-size:14px;}
+.btn:hover{background:var(--maroon2);transform:scale(1.04);}
+.btn:active{transform:scale(.97);}
+.btn-outline{background:transparent;color:var(--maroon);border:1.5px solid var(--maroon);}
+.btn-outline:hover{background:rgba(107,26,26,.08);}
+
+/* PAGE 1 */
+#p1{background:var(--cream);}
+.p1-inner{display:flex;align-items:center;justify-content:center;gap:40px;width:100%;max-width:680px;padding:0 24px 50px;}
+.p1-right{display:flex;flex-direction:column;gap:14px;}
+.p1-hb{font-family:'Great Vibes',cursive;font-size:clamp(52px,11vw,88px);color:var(--maroon);line-height:1;}
+.p1-sub{font-family:'Courier Prime',monospace;font-size:13px;color:var(--maroon);letter-spacing:.5px;}
+.p1-btns{display:flex;gap:12px;flex-wrap:wrap;}
+
+/* PAGE 2 */
+#p2{background:radial-gradient(ellipse at 50% 40%,#5c1a1a 0%,#1a0808 70%);}
+.p2-text{font-family:'Caveat',cursive;font-size:clamp(28px,7vw,48px);color:#c4736a;text-align:center;margin-bottom:28px;line-height:1.3;}
+
+/* PAGE 3 */
+#p3{background:var(--cream);}
+.p3-title{font-family:'Great Vibes',cursive;font-size:clamp(38px,9vw,68px);color:var(--maroon);margin-bottom:32px;text-align:center;}
+.p3-icons{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:520px;}
+.p3-icon-box{width:108px;height:108px;border:1.5px solid var(--maroon);border-radius:10px;background:rgba(240,235,227,.7);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;}
+.p3-icon-box:hover{transform:translateY(-4px);background:rgba(107,26,26,.07);box-shadow:0 8px 20px rgba(107,26,26,.15);}
+.p3-icon-box svg{opacity:.85;}
+
+/* PAGE 4 */
+#p4{background:var(--cream);}
+.p4-title{font-family:'Caveat',cursive;font-size:clamp(28px,6vw,46px);color:var(--maroon);margin-bottom:20px;text-align:center;}
+.p4-layout{display:flex;align-items:center;gap:14px;max-width:600px;width:100%;padding:0 12px;}
+.p4-col{display:flex;flex-direction:column;gap:9px;flex:1;}
+.p4-pill{background:var(--maroon);color:#f0ebe3;border-radius:30px;padding:8px 16px;font-family:'Caveat',cursive;font-size:13.5px;text-align:center;line-height:1.35;opacity:0;transform:scale(.85);transition:opacity .4s ease,transform .4s ease;}
+.p4-pill.show{opacity:1;transform:scale(1);}
+.p4-center-img{flex-shrink:0;border:2px solid var(--maroon);border-radius:10px;overflow:hidden;width:140px;height:155px;background:#f5ede8;display:flex;align-items:center;justify-content:center;}
+.p4-back{margin-top:16px;font-family:'Caveat',cursive;font-size:17px;color:var(--maroon);background:none;border:none;cursor:pointer;text-decoration:underline;letter-spacing:.5px;}
+
+/* PAGE 5 */
+#p5{background:var(--cream);}
+.p5-title{font-family:'Great Vibes',cursive;font-size:clamp(32px,7vw,56px);color:var(--maroon);margin-bottom:22px;text-align:center;}
+.p5-card{max-width:420px;width:100%;background:rgba(255,255,255,.55);border:1.5px solid var(--maroon);border-radius:12px;padding:24px 28px;font-family:'Caveat',cursive;font-size:18px;color:var(--text-dark);line-height:1.85;text-align:center;}
+
+/* PAGE 6 — YOUTUBE EMBED */
+#p6{background:var(--cream);}
+.p6-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:540px;padding:20px 20px 70px;}
+.p6-title{font-family:'Great Vibes',cursive;font-size:clamp(30px,6vw,50px);color:var(--maroon);text-align:center;line-height:1.1;}
+.p6-artist{font-family:'Courier Prime',monospace;font-size:11px;letter-spacing:3px;color:var(--maroon-light);text-transform:uppercase;text-align:center;}
+.yt-frame-wrap{
+  width:100%;
+  border-radius:12px;
+  overflow:hidden;
+  border:2px solid var(--maroon);
+  box-shadow:0 6px 24px rgba(107,26,26,.25);
+  aspect-ratio:16/9;
+  background:#000;
+  position:relative;
+}
+.yt-frame-wrap iframe{
+  width:100%;height:100%;
+  display:block;border:none;
+}
+.p6-note{font-family:'Caveat',cursive;font-size:14px;color:var(--maroon-light);text-align:center;opacity:.8;}
+
+/* PAGE 7 */
+#p7{background:var(--cream);}
+.letter-wrap{max-width:440px;width:100%;background:#fffdf9;border:1.5px solid var(--maroon);border-radius:4px;padding:32px 36px;position:relative;box-shadow:4px 4px 20px rgba(107,26,26,.1);}
+.letter-wrap::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:30px solid transparent;border-right:30px solid transparent;border-top:24px solid var(--maroon);}
+.letter-title{font-family:'Great Vibes',cursive;font-size:36px;color:var(--maroon);text-align:center;margin-bottom:14px;margin-top:8px;}
+.letter-body{font-family:'Caveat',cursive;font-size:17px;color:var(--text-dark);line-height:1.85;text-align:center;}
+.letter-sign{font-family:'Great Vibes',cursive;font-size:28px;color:var(--maroon);text-align:right;margin-top:16px;}
+
+/* PETALS */
+.petal{position:fixed;pointer-events:none;z-index:0;font-size:14px;opacity:0;animation:petalFall linear infinite;}
+@keyframes petalFall{0%{transform:translateY(-30px) rotate(0deg) translateX(0);opacity:0;}10%{opacity:.6;}90%{opacity:.3;}100%{transform:translateY(105vh) rotate(600deg) translateX(30px);opacity:0;}}
+
+@media(max-width:520px){
+  .p1-inner{flex-direction:column;gap:20px;text-align:center;padding:0 16px 50px;}
+  .p1-btns{justify-content:center;}
+  .p4-layout{gap:8px;}
+  .p4-pill{font-size:12px;padding:7px 12px;}
+  .p4-center-img{width:110px;height:120px;}
+  .p3-icon-box{width:90px;height:90px;}
+  #player{min-width:220px;}
+  .p6-wrap{max-width:100%;padding:12px 12px 70px;}
+}
+</style>
+</head>
+<body>
+
+<!-- HIDDEN YouTube IFrame API player (audio source) -->
+<div id="yt-bg" style="position:fixed;width:1px;height:1px;bottom:0;left:0;opacity:0;pointer-events:none;z-index:-1;">
+  <div id="yt-player-bg"></div>
+</div>
+
+<!-- FLOATING PETALS -->
+<div id="petals-layer" style="position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;"></div>
+
+<!-- MINI PLAYER BAR -->
+<div id="player">
+  <div id="waveform">
+    <div class="wv-bar" style="height:5px"></div>
+    <div class="wv-bar" style="height:5px"></div>
+    <div class="wv-bar" style="height:5px"></div>
+    <div class="wv-bar" style="height:5px"></div>
+    <div class="wv-bar" style="height:5px"></div>
+  </div>
+  <div id="player-info">
+    <div id="player-song">XXL</div>
+    <div id="player-artist">LANY</div>
+    <div class="player-state" id="player-state">loading...</div>
+  </div>
+  <button id="mute-btn" onclick="toggleMute()" title="Mute/Unmute">🔊</button>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page active" id="p1">
+  <div class="lace-top"></div>
+  <div class="p1-inner">
+    <div>
+      <svg width="195" height="215" viewBox="0 0 195 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="97" cy="199" rx="80" ry="11" stroke="#6b1a1a" stroke-width="1.5"/>
+        <path d="M20 156 Q20 196 174 196 Q174 156 174 156Z" stroke="#6b1a1a" stroke-width="1.5" fill="rgba(107,26,26,.04)"/>
+        <line x1="20" y1="156" x2="174" y2="156" stroke="#6b1a1a" stroke-width="1.5"/>
+        <path d="M20 156 Q28 148 36 156 Q44 146 52 156 Q60 148 68 156 Q76 146 84 156 Q92 148 100 156 Q108 146 116 156 Q124 148 132 156 Q140 146 148 156 Q156 148 164 156 Q170 148 174 156" stroke="#6b1a1a" stroke-width="1.3" fill="none"/>
+        <circle cx="43" cy="181" r="5" stroke="#6b1a1a" stroke-width="1.3"/>
+        <circle cx="63" cy="181" r="5" stroke="#6b1a1a" stroke-width="1.3"/>
+        <circle cx="83" cy="181" r="5" stroke="#6b1a1a" stroke-width="1.3"/>
+        <circle cx="103" cy="181" r="5" stroke="#6b1a1a" stroke-width="1.3"/>
+        <circle cx="123" cy="181" r="5" stroke="#6b1a1a" stroke-width="1.3"/>
+        <circle cx="143" cy="181" r="5" stroke="#6b1a1a" stroke-width="1.3"/>
+        <circle cx="53" cy="158" r="6" stroke="#6b1a1a" stroke-width="1.3"/>
+        <circle cx="97" cy="156" r="7" stroke="#6b1a1a" stroke-width="1.3"/>
+        <circle cx="141" cy="158" r="6" stroke="#6b1a1a" stroke-width="1.3"/>
+        <path d="M53 152 Q56 147 60 150" stroke="#6b1a1a" stroke-width="1.1" fill="none"/>
+        <path d="M97 149 Q101 144 105 147" stroke="#6b1a1a" stroke-width="1.1" fill="none"/>
+        <path d="M141 152 Q144 147 148 150" stroke="#6b1a1a" stroke-width="1.1" fill="none"/>
+        <path d="M36 112 Q36 156 158 156 Q158 112 158 112Z" stroke="#6b1a1a" stroke-width="1.5" fill="rgba(107,26,26,.03)"/>
+        <line x1="36" y1="112" x2="158" y2="112" stroke="#6b1a1a" stroke-width="1.5"/>
+        <path d="M36 112 Q44 104 52 112 Q60 102 68 112 Q76 104 84 112 Q92 102 100 112 Q108 104 116 112 Q124 102 132 112 Q140 104 148 112 Q154 102 158 112" stroke="#6b1a1a" stroke-width="1.3" fill="none"/>
+        <circle cx="68" cy="134" r="3.5" stroke="#6b1a1a" stroke-width="1.2"/>
+        <circle cx="97" cy="136" r="3.5" stroke="#6b1a1a" stroke-width="1.2"/>
+        <circle cx="126" cy="134" r="3.5" stroke="#6b1a1a" stroke-width="1.2"/>
+        <path d="M53 126 Q73 120 97 124 Q121 120 141 126" stroke="#6b1a1a" stroke-width="1" fill="none" opacity=".5"/>
+        <path d="M54 74 Q54 112 140 112 Q140 74 140 74Z" stroke="#6b1a1a" stroke-width="1.5" fill="rgba(107,26,26,.04)"/>
+        <line x1="54" y1="74" x2="140" y2="74" stroke="#6b1a1a" stroke-width="1.5"/>
+        <path d="M54 74 Q62 66 70 74 Q78 64 86 74 Q94 66 102 74 Q110 64 118 74 Q126 66 134 74 Q138 66 140 74" stroke="#6b1a1a" stroke-width="1.3" fill="none"/>
+        <path d="M97 86 L99 92 L105 92 L100 96 L102 102 L97 98 L92 102 L94 96 L89 92 L95 92Z" stroke="#6b1a1a" stroke-width="1.1" fill="none"/>
+        <rect x="66" y="48" width="8" height="28" rx="4" stroke="#6b1a1a" stroke-width="1.3" fill="rgba(107,26,26,.06)"/>
+        <rect x="80" y="40" width="8" height="36" rx="4" stroke="#6b1a1a" stroke-width="1.3" fill="rgba(107,26,26,.06)"/>
+        <rect x="93" y="36" width="8" height="40" rx="4" stroke="#6b1a1a" stroke-width="1.3" fill="rgba(107,26,26,.06)"/>
+        <rect x="107" y="40" width="8" height="36" rx="4" stroke="#6b1a1a" stroke-width="1.3" fill="rgba(107,26,26,.06)"/>
+        <rect x="120" y="48" width="8" height="28" rx="4" stroke="#6b1a1a" stroke-width="1.3" fill="rgba(107,26,26,.06)"/>
+        <path d="M70 48 Q72 40 74 48 Q75 43 70 48Z" fill="#6b1a1a" opacity=".7"/>
+        <path d="M84 40 Q86 32 88 40 Q89 35 84 40Z" fill="#6b1a1a" opacity=".7"/>
+        <path d="M97 36 Q99 28 101 36 Q102 31 97 36Z" fill="#6b1a1a" opacity=".7"/>
+        <path d="M111 40 Q113 32 115 40 Q116 35 111 40Z" fill="#6b1a1a" opacity=".7"/>
+        <path d="M124 48 Q126 40 128 48 Q129 43 124 48Z" fill="#6b1a1a" opacity=".7"/>
+        <line x1="66" y1="56" x2="74" y2="56" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+        <line x1="66" y1="62" x2="74" y2="62" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+        <line x1="80" y1="50" x2="88" y2="50" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+        <line x1="80" y1="56" x2="88" y2="56" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+        <line x1="93" y1="46" x2="101" y2="46" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+        <line x1="93" y1="52" x2="101" y2="52" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+        <line x1="107" y1="50" x2="115" y2="50" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+        <line x1="107" y1="56" x2="115" y2="56" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+        <line x1="120" y1="56" x2="128" y2="56" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+        <line x1="120" y1="62" x2="128" y2="62" stroke="#6b1a1a" stroke-width=".8" opacity=".4"/>
+      </svg>
+    </div>
+    <div class="p1-right">
+      <div><div class="p1-hb">Happy</div><div class="p1-hb">Birthday</div></div>
+      <div class="p1-sub">do you want to see your gift</div>
+      <div class="p1-btns">
+        <button class="btn" onclick="go('p3');burst()">yes!!!</button>
+        <button class="btn btn-outline" onclick="go('p2')">nooo :(</button>
+      </div>
+    </div>
+  </div>
+  <div class="lace-bottom"></div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="p2" style="background:radial-gradient(ellipse at 50% 40%,#5c1a1a 0%,#1a0808 70%);">
+  <div class="p2-text">I promise you'll like it :(</div>
+  <button class="btn" style="background:#8b2020;color:#f0ebe3;" onclick="go('p3');burst()">try again →</button>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="p3">
+  <div class="lace-top"></div>
+  <div class="p3-title">Happy birthday kak ziaa 💐</div>
+  <div class="p3-icons">
+    <div class="p3-icon-box" onclick="go('p4')" title="About You">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><path d="M32 52 L28 36" stroke="#6b1a1a" stroke-width="1.3"/><path d="M32 52 L32 34" stroke="#6b1a1a" stroke-width="1.3"/><path d="M32 52 L36 36" stroke="#6b1a1a" stroke-width="1.3"/><path d="M32 52 L25 38" stroke="#6b1a1a" stroke-width="1.2" opacity=".7"/><path d="M32 52 L39 38" stroke="#6b1a1a" stroke-width="1.2" opacity=".7"/><path d="M30 44 Q24 40 26 36 Q30 42 30 44Z" stroke="#6b1a1a" stroke-width="1.1" fill="rgba(107,26,26,.07)"/><path d="M34 44 Q40 40 38 36 Q34 42 34 44Z" stroke="#6b1a1a" stroke-width="1.1" fill="rgba(107,26,26,.07)"/><circle cx="32" cy="26" r="4" stroke="#6b1a1a" stroke-width="1.3"/><circle cx="32" cy="26" r="6.5" stroke="#6b1a1a" stroke-width="1" fill="none" stroke-dasharray="4 3"/><circle cx="22" cy="28" r="3.5" stroke="#6b1a1a" stroke-width="1.3"/><circle cx="42" cy="28" r="3.5" stroke="#6b1a1a" stroke-width="1.3"/><circle cx="26" cy="20" r="3" stroke="#6b1a1a" stroke-width="1.2"/><circle cx="38" cy="20" r="3" stroke="#6b1a1a" stroke-width="1.2"/><path d="M27 52 Q32 56 37 52" stroke="#6b1a1a" stroke-width="1.3" fill="none"/></svg>
+    </div>
+    <div class="p3-icon-box" onclick="go('p6')" title="XXL - LANY">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="10" y="18" width="44" height="32" rx="4" stroke="#6b1a1a" stroke-width="1.5" fill="rgba(107,26,26,.04)"/><circle cx="30" cy="34" r="13" stroke="#6b1a1a" stroke-width="1.3" fill="rgba(107,26,26,.06)"/><circle cx="30" cy="34" r="9" stroke="#6b1a1a" stroke-width="1" fill="none"/><circle cx="30" cy="34" r="5" stroke="#6b1a1a" stroke-width="1" fill="rgba(107,26,26,.1)"/><circle cx="30" cy="34" r="1.5" fill="#6b1a1a"/><line x1="46" y1="22" x2="38" y2="32" stroke="#6b1a1a" stroke-width="1.5" stroke-linecap="round"/><circle cx="46" cy="22" r="2.5" stroke="#6b1a1a" stroke-width="1.2"/><circle cx="38" cy="32" r="1.5" fill="#6b1a1a"/><circle cx="48" cy="38" r="2" stroke="#6b1a1a" stroke-width="1.1"/><circle cx="48" cy="44" r="2" stroke="#6b1a1a" stroke-width="1.1"/><line x1="10" y1="26" x2="54" y2="26" stroke="#6b1a1a" stroke-width=".8" opacity=".4" stroke-dasharray="3 3"/></svg>
+    </div>
+    <div class="p3-icon-box" onclick="go('p7')" title="Letter">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="10" y="20" width="44" height="30" rx="3" stroke="#6b1a1a" stroke-width="1.5" fill="rgba(107,26,26,.04)"/><path d="M10 20 L32 36 L54 20" stroke="#6b1a1a" stroke-width="1.5" fill="none"/><line x1="10" y1="50" x2="24" y2="36" stroke="#6b1a1a" stroke-width="1.1" opacity=".5"/><line x1="54" y1="50" x2="40" y2="36" stroke="#6b1a1a" stroke-width="1.1" opacity=".5"/><path d="M32 28 C32 26 30 24.5 30 26.5 C30 24.5 28 26 28 28 C28 30 32 33 32 33 C32 33 36 30 36 28 C36 26 34 24.5 34 26.5 C34 24.5 32 26 32 28Z" stroke="#6b1a1a" stroke-width="1.2" fill="rgba(107,26,26,.15)"/><rect x="44" y="22" width="8" height="10" rx="1" stroke="#6b1a1a" stroke-width="1"/><path d="M46 26 Q48 24 50 26 Q48 28 46 26Z" stroke="#6b1a1a" stroke-width=".9" fill="none"/></svg>
+    </div>
+  </div>
+  <div class="lace-bottom"></div>
+</div>
+
+<!-- PAGE 4 — ABOUT YOU -->
+<div class="page" id="p4">
+  <div class="lace-top"></div>
+  <div class="p4-title">about youuu</div>
+  <div class="p4-layout">
+    <div class="p4-col" id="pills-left">
+      <div class="p4-pill">you are kind to everyone ♥</div>
+      <div class="p4-pill">you overthink sometimes, but it's because you care</div>
+      <div class="p4-pill">you don't give up easily</div>
+      <div class="p4-pill">you have a soft heart but also really strong</div>
+    </div>
+    <div class="p4-center-img">
+      <svg width="136" height="151" viewBox="0 0 136 151" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="136" height="151" fill="#f5ede8"/>
+        <path d="M68 145 Q62 120 55 100 Q48 80 50 60" stroke="#3d6b1a" stroke-width="2" fill="none"/>
+        <path d="M68 145 Q72 118 80 95 Q86 75 84 50" stroke="#3d6b1a" stroke-width="2" fill="none"/>
+        <path d="M68 145 Q68 115 68 90" stroke="#3d6b1a" stroke-width="1.8" fill="none"/>
+        <path d="M60 110 Q44 104 42 92 Q56 100 60 110Z" fill="#3d6b1a" opacity=".7"/>
+        <path d="M76 108 Q92 102 94 90 Q80 98 76 108Z" fill="#3d6b1a" opacity=".7"/>
+        <path d="M56 88 Q40 78 42 64 Q54 76 56 88Z" fill="#3d6b1a" opacity=".6"/>
+        <g transform="translate(40,55) rotate(-25)">
+          <path d="M0 0 Q-4 -28 0 -38 Q4 -28 0 0Z" fill="#8b1a1a" opacity=".9"/>
+          <path d="M0 0 Q12 -24 18 -32 Q14 -20 0 0Z" fill="#6b1a1a"/>
+          <path d="M0 0 Q-14 -20 -18 -28 Q-12 -16 0 0Z" fill="#6b1a1a"/>
+          <path d="M0 0 Q18 -10 22 -18 Q12 -8 0 0Z" fill="#8b1a1a" opacity=".8"/>
+          <path d="M0 0 Q-18 -8 -22 -16 Q-12 -6 0 0Z" fill="#8b1a1a" opacity=".8"/>
+          <line x1="0" y1="0" x2="0" y2="-20" stroke="#c4a020" stroke-width="1"/>
+          <circle cx="0" cy="-20" r="2" fill="#c4a020"/>
+          <line x1="0" y1="0" x2="6" y2="-18" stroke="#c4a020" stroke-width="1"/>
+          <circle cx="6" cy="-18" r="2" fill="#c4a020"/>
+          <line x1="0" y1="0" x2="-6" y2="-18" stroke="#c4a020" stroke-width="1"/>
+          <circle cx="-6" cy="-18" r="2" fill="#c4a020"/>
+        </g>
+        <g transform="translate(94,48) rotate(20)">
+          <path d="M0 0 Q-4 -28 0 -38 Q4 -28 0 0Z" fill="#8b1a1a" opacity=".9"/>
+          <path d="M0 0 Q12 -24 18 -32 Q14 -20 0 0Z" fill="#6b1a1a"/>
+          <path d="M0 0 Q-14 -20 -18 -28 Q-12 -16 0 0Z" fill="#6b1a1a"/>
+          <path d="M0 0 Q18 -10 22 -18 Q12 -8 0 0Z" fill="#8b1a1a" opacity=".8"/>
+          <path d="M0 0 Q-18 -8 -22 -16 Q-12 -6 0 0Z" fill="#8b1a1a" opacity=".8"/>
+          <line x1="0" y1="0" x2="0" y2="-20" stroke="#c4a020" stroke-width="1"/>
+          <circle cx="0" cy="-20" r="2" fill="#c4a020"/>
+          <line x1="0" y1="0" x2="6" y2="-18" stroke="#c4a020" stroke-width="1"/>
+          <circle cx="6" cy="-18" r="2" fill="#c4a020"/>
+        </g>
+        <g transform="translate(68,28) rotate(0)">
+          <path d="M0 0 Q-8 -20 0 -30 Q8 -20 0 0Z" fill="#8b1a1a" opacity=".85"/>
+          <path d="M0 0 Q-14 -12 -16 -20 Q-8 -10 0 0Z" fill="#6b1a1a" opacity=".7"/>
+          <path d="M0 0 Q14 -12 16 -20 Q8 -10 0 0Z" fill="#6b1a1a" opacity=".7"/>
+        </g>
+        <rect x="2" y="2" width="132" height="147" rx="4" stroke="#6b1a1a" stroke-width="1.5" fill="none"/>
+      </svg>
+    </div>
+    <div class="p4-col" id="pills-right">
+      <div class="p4-pill">you have your own unique way of making people happy</div>
+      <div class="p4-pill">your smile can change someone's mood instantly</div>
+      <div class="p4-pill">you care more than people realize</div>
+      <div class="p4-pill">you're loved more than you think ✨</div>
+    </div>
+  </div>
+  <button class="p4-back" onclick="go('p3')">← back</button>
+  <div class="lace-bottom"></div>
+</div>
+
+<!-- PAGE 6 — XXL LANY VIDEO -->
+<div class="page" id="p6">
+  <div class="lace-top"></div>
+
+  <div class="p6-wrap">
+    <div class="p6-title">XXL</div>
+    <div class="p6-artist">— LANY —</div>
+
+    <div class="yt-frame-wrap">
+      <iframe
+        id="yt-visible"
+        width="560"
+        height="315"
+        src="https://www.youtube.com/embed/OiwtQDRpl7U"
+        title="YouTube video player"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="p6-note">
+      🎵 lagu yang selalu mengingatkanku tentang kamu
+    </div>
+
+    <button class="p4-back" onclick="go('p3')">← back</button>
+  </div>
+
+  <div class="lace-bottom"></div>
+</div>
+
+<!-- PAGE 7 — LETTER -->
+<div class="page" id="p7">
+  <div class="lace-top"></div>
+  <div class="letter-wrap">
+    <div class="letter-title">Dear kamu,</div>
+    <div class="letter-body">
+      happy birthday kak ziaaaaaaaaa!<br>
+      its your special day!<br>
+      wish you all the best! ya kak ziaaaaaa🌸<br><br>
+      maaf ya aku belum bisa kasih yang terbaik buat kamu, but trust me i always try my best untuk kamu<br>
+      selamat bertambah usia ya kak zia semoga di umur kamu yang sekarang kamu makin dewasa makin bahagia dan jangan sedih terus,  do you know? god loves you so much, jadi jangan pernah ngerasa sendiri ya.<br>
+      aku cuma mau doa yang terbaik buat kamu semoga langkah kamu semakin dipermudah rezeki kamu semakin dilancarkan hati kamu selalu tenang dan pikiran kamu gak selalu ramai terus 💖<br><br>
+      dan semua yang di inginkan bisa pelan pelan tercapai yaaaaa<br>
+      happy birthday once again kak zia im rally grateful to have known you.
+    </div>
+    <div class="letter-sign">with love 💕</div>
+  </div>
+  <button class="btn" style="margin-top:20px;background:var(--maroon);" onclick="go('p3')">← back</button>
+  <div class="lace-bottom"></div>
+</div>
+
+<!-- YouTube IFrame API -->
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+// ========== PAGE NAV ==========
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='p4') animatePills();
+}
+
+function animatePills(){
+  document.querySelectorAll('.p4-pill').forEach((p,i)=>{
+    p.classList.remove('show');
+    setTimeout(()=>p.classList.add('show'),120+i*130);
+  });
+}
+
+// ========== PETALS ==========
+const petalLayer=document.getElementById('petals-layer');
+const pc=['✿','❀','✾','⚘'];
+const pcol=['#8b2020','#6b1a1a','#c4736a','#a04040'];
+function spawnPetal(){
+  const el=document.createElement('span');
+  el.className='petal';
+  el.textContent=pc[Math.random()*pc.length|0];
+  el.style.cssText=`left:${Math.random()*100}%;font-size:${10+Math.random()*13}px;color:${pcol[Math.random()*pcol.length|0]};animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*8}s;`;
+  petalLayer.appendChild(el);
+  setTimeout(()=>el.remove(),22000);
+}
+setInterval(spawnPetal,1000);
+for(let i=0;i<12;i++) spawnPetal();
+
+// ========== CONFETTI ==========
+function burst(n=50){
+  const cols=['#6b1a1a','#c4736a','#f0ebe3','#8b2020','#a04040'];
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      const sz=5+Math.random()*8;
+      el.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-20px;width:${sz}px;height:${sz*(Math.random()>.5?1:2.5)}px;background:${cols[Math.random()*cols.length|0]};border-radius:${Math.random()>.5?'50%':'2px'};pointer-events:none;z-index:999;animation:petalFall ${1+Math.random()*2}s linear forwards;animation-delay:${Math.random()*.4}s;opacity:1;`;
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),3500);
+    },i*32);
+  }
+}
+
+// ========== YOUTUBE BACKGROUND PLAYER ==========
+// Video ID: OiwtQDRpl7U (XXL - LANY)
+const YT_VIDEO_ID = 'OiwtQDRpl7U';
+let bgPlayer = null;
+let isMuted = false;
+let playerReady = false;
+let waveInterval = null;
+
+// Called by YouTube IFrame API when ready
+function onYouTubeIframeAPIReady(){
+  bgPlayer = new YT.Player('yt-player-bg', {
+    videoId: YT_VIDEO_ID,
+    playerVars: {
+      autoplay: 1,
+      loop: 1,
+      playlist: YT_VIDEO_ID,  // needed for loop
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      iv_load_policy: 3,
+      modestbranding: 1,
+      rel: 0,
+      mute: 0,
+    },
+    events: {
+      onReady: onBgPlayerReady,
+      onStateChange: onBgPlayerState,
+      onError: onBgPlayerError,
+    }
+  });
+}
+
+function onBgPlayerReady(e){
+  playerReady = true;
+  // Browsers often block autoplay with sound — unmuted first try,
+  // fall back to muted autoplay then prompt user to unmute
+  e.target.setVolume(80);
+  e.target.playVideo();
+  updatePlayerBar('playing');
+  startWaveAnim();
+}
+
+function onBgPlayerState(e){
+  // YT.PlayerState: -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 cued
+  if(e.data === YT.PlayerState.PLAYING){
+    updatePlayerBar('playing');
+    startWaveAnim();
+  } else if(e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED){
+    updatePlayerBar('paused');
+    stopWaveAnim();
+  } else if(e.data === YT.PlayerState.BUFFERING){
+    updatePlayerBar('loading...');
+  }
+}
+
+function onBgPlayerError(e){
+  // Error codes: 2 invalid param, 5 html5 error, 100 not found, 101/150 embed blocked
+  document.getElementById('player-state').textContent = 'klik 🔊 untuk play';
+  stopWaveAnim();
+}
+
+function updatePlayerBar(state){
+  document.getElementById('player-state').textContent = state;
+}
+
+function toggleMute(){
+  if(!bgPlayer || !playerReady) return;
+  if(isMuted){
+    bgPlayer.unMute();
+    bgPlayer.setVolume(80);
+    isMuted = false;
+    document.getElementById('mute-btn').textContent = '🔊';
+    // If it was stopped (autoplay blocked), try playing now
+    if(bgPlayer.getPlayerState() !== 1) bgPlayer.playVideo();
+  } else {
+    bgPlayer.mute();
+    isMuted = true;
+    document.getElementById('mute-btn').textContent = '🔇';
+  }
+}
+
+// ── Waveform animation ──
+const wvBars = document.querySelectorAll('.wv-bar');
+function startWaveAnim(){
+  wvBars.forEach(b=>b.classList.add('pulse'));
+  updatePlayerBar('♫ playing');
+}
+function stopWaveAnim(){
+  wvBars.forEach(b=>b.classList.remove('pulse'));
+}
+
+// ── Autoplay fallback: many browsers block autoplay with sound.
+// We add a one-time click listener on the document to start playback
+// the first time the user taps anywhere.
+let userInteracted = false;
+document.addEventListener('click', function tryPlay(){
+  if(!userInteracted && bgPlayer && playerReady){
+    userInteracted = true;
+    const state = bgPlayer.getPlayerState();
+    if(state !== 1){ // not already playing
+      bgPlayer.unMute();
+      bgPlayer.setVolume(80);
+      bgPlayer.playVideo();
+    }
+  }
+  // keep listener so mute toggle also counts — remove after first real play
+}, {passive: true});
+
+// Initial burst
+setTimeout(()=>burst(30), 300);
+</script>
+</body>
+</html>
